@@ -1,6 +1,7 @@
 import json
 import sys
 import tempfile
+import threading
 import time
 import unittest
 from pathlib import Path
@@ -80,7 +81,7 @@ class AfterRecording(TempFolder):
     def run_all(self, code):
         """Run `code` for two recordings; return the problems reported."""
         after = watch.AfterRecording(Settings(
-            recordings_dir=self.folder, after_recording=[sys.executable, "-c", code]))
+            recordings_dir=self.folder, obs_dir=self.folder, after_recording=[sys.executable, "-c", code]))
         after.add([self.add(NAMES[0]), self.add(NAMES[1])])
         problems = []
         deadline = time.monotonic() + 20
@@ -94,13 +95,31 @@ class AfterRecording(TempFolder):
         self.assertEqual(len(list(self.folder.glob("*.ran"))), 2)
 
     def test_failure_is_reported(self):
-        self.assertEqual(len(self.run_all("raise SystemExit(3)")), 2)
+        self.assertEqual(len(self.run_all("raise SystemExit('disk is full')")), 2)
+        self.assertIn("disk is full", (self.folder / "clips.log").read_text())
 
     def test_empty_command_does_nothing(self):
-        after = watch.AfterRecording(Settings(recordings_dir=self.folder))
+        after = watch.AfterRecording(Settings(recordings_dir=self.folder, after_recording=[]))
         after.add([self.add(NAMES[0])])
         self.assertEqual(after.step(), [])
         self.assertIsNone(after.job)
+
+    def test_interrupted_recordings_are_picked_up_again(self):
+        self.add(NAMES[1])
+        self.add(NAMES[0])
+        self.add(NAMES[2], 1)
+        self.add("holiday.mp4")
+        found = watch.unfinished_recordings(self.folder)
+        self.assertEqual([p.name for p in found], NAMES[:2])
+
+
+class SingleInstance(unittest.TestCase):
+    def test_waits_for_a_closing_watcher_but_not_forever(self):
+        name = f"valorant-recorder-test-{time.time_ns()}"
+        other = watch.kernel32.CreateMutexW(None, False, name)
+        self.assertFalse(watch.claim_single_instance(name, wait_s=0))
+        threading.Timer(0.3, watch.kernel32.CloseHandle, [other]).start()
+        self.assertTrue(watch.claim_single_instance(name, wait_s=5))
 
 
 if __name__ == "__main__":
