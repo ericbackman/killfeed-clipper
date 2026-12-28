@@ -1,6 +1,7 @@
 import json
 import sys
 import tempfile
+import threading
 import time
 import unittest
 from pathlib import Path
@@ -110,6 +111,15 @@ class AfterRecording(TempFolder):
         self.add("holiday.mp4")
         found = watch.unfinished_recordings(self.folder)
         self.assertEqual([p.name for p in found], NAMES[:2])
+
+
+class SingleInstance(unittest.TestCase):
+    def test_waits_for_a_closing_watcher_but_not_forever(self):
+        name = f"valorant-recorder-test-{time.time_ns()}"
+        other = watch.kernel32.CreateMutexW(None, False, name)
+        self.assertFalse(watch.claim_single_instance(name, wait_s=0))
+        threading.Timer(0.3, watch.kernel32.CloseHandle, [other]).start()
+        self.assertTrue(watch.claim_single_instance(name, wait_s=5))
 
 
 if __name__ == "__main__":

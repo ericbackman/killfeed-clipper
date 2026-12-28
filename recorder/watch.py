@@ -297,6 +297,20 @@ def record_session(game_exe: str, settings: Settings) -> tuple[list[Path], list[
     return saved, problems
 
 
+def claim_single_instance(name: str = "valorant-recorder-watcher", wait_s: float = 10) -> bool:
+    """True once no other watcher is running. Waits, as setup restarts one that may still be closing."""
+    deadline = time.monotonic() + wait_s
+    while True:
+        mutex = kernel32.CreateMutexW(None, False, name)  # held until this process ends
+        if mutex and ctypes.get_last_error() != 183:  # ERROR_ALREADY_EXISTS
+            return True
+        if mutex:
+            kernel32.CloseHandle(mutex)
+        if time.monotonic() >= deadline:
+            return False
+        time.sleep(0.5)
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--game-exe", default=GAME_EXE, help="process to follow")
@@ -311,8 +325,7 @@ def main() -> int:
         level=logging.INFO, handlers=[handler], format="%(asctime)s %(levelname)s %(message)s"
     )
 
-    mutex = kernel32.CreateMutexW(None, False, "valorant-recorder-watcher")
-    if not mutex or ctypes.get_last_error() == 183:  # ERROR_ALREADY_EXISTS
+    if not claim_single_instance():
         log.error("another watcher is already running")
         return 1
 
