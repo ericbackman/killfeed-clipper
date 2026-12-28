@@ -1,14 +1,18 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 350" role="img" aria-labelledby="t" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" text-anchor="middle">
-<title id="t">You play and it records by itself. It finds your best rounds. Your clips are ready.</title>
-<rect x="125" y="24" width="180" height="180" rx="40" fill="#263442"/>
-<g transform="translate(215 114)" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"><rect x="-52" y="-42" width="104" height="68" rx="9"/><path d="M0 26V44M-26 46H26"/><circle cx="0" cy="-8" r="15" fill="#ff5c5c" stroke="none"/></g>
-<text x="215" y="262" font-size="32" font-weight="650" fill="#f0f6fc">You play</text><text x="215" y="302" font-size="25" fill="#9198a1">It records by itself</text>
-<path d="M385 114h84m-24 -24l24 24l-24 24" fill="none" stroke="#9198a1" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
-<rect x="550" y="24" width="180" height="180" rx="40" fill="#263442"/>
-<g transform="translate(640 114)" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"><circle cx="-8" cy="-8" r="42"/><path d="M23 23L50 50"/><polygon points="0.0,-23.0 5.9,-8.1 21.9,-7.1 9.5,3.1 13.5,18.6 0.0,10.0 -13.5,18.6 -9.5,3.1 -21.9,-7.1 -5.9,-8.1" transform="translate(-8 -7)" fill="#ff5c5c" stroke="none"/></g>
-<text x="640" y="262" font-size="32" font-weight="650" fill="#f0f6fc">It finds your best rounds</text><text x="640" y="302" font-size="25" fill="#9198a1">Triple kills, aces, clutches</text>
-<path d="M810 114h84m-24 -24l24 24l-24 24" fill="none" stroke="#9198a1" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
-<rect x="975" y="24" width="180" height="180" rx="40" fill="#263442"/>
-<g transform="translate(1065 114)" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"><path d="M-34 -46H46a8 8 0 0 1 8 8V20"/><rect x="-54" y="-28" width="90" height="68" rx="9"/><path d="M-19 -12L9 6L-19 24Z" fill="#ff5c5c" stroke="#ff5c5c" stroke-width="5"/></g>
-<text x="1065" y="262" font-size="32" font-weight="650" fill="#f0f6fc">Your clips are ready</text><text x="1065" y="302" font-size="25" fill="#9198a1">Saved on your PC</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 330" role="img" aria-labelledby="t" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" text-anchor="middle">
+<title id="t">Setup installs OBS. OBS starts by itself when you open Valorant. Python reads the video and finds your best rounds. Your clips are ready.</title>
+<rect x="73" y="24" width="180" height="180" rx="40" fill="#263442"/>
+<g transform="translate(163 114)" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"><path d="M0 -50V14M-26 -12L0 14L26 -12" stroke="#ff5c5c"/><path d="M-52 14V36a10 10 0 0 0 10 10H42a10 10 0 0 0 10 -10V14"/></g>
+<text x="163" y="262" font-size="27" font-weight="650" fill="#f0f6fc">Setup installs OBS</text><text x="163" y="298" font-size="23" fill="#9198a1">One double-click</text>
+<path d="M290 114h64m-20 -20l20 20l-20 20" fill="none" stroke="#9198a1" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="391" y="24" width="180" height="180" rx="40" fill="#263442"/>
+<g transform="translate(481 114)" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"><rect x="-52" y="-42" width="104" height="68" rx="9"/><path d="M0 26V44M-26 46H26"/><circle cx="0" cy="-8" r="15" fill="#ff5c5c" stroke="none"/></g>
+<text x="481" y="262" font-size="27" font-weight="650" fill="#f0f6fc">OBS starts by itself</text><text x="481" y="298" font-size="23" fill="#9198a1">When you open Valorant</text>
+<path d="M608 114h64m-20 -20l20 20l-20 20" fill="none" stroke="#9198a1" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="709" y="24" width="180" height="180" rx="40" fill="#263442"/>
+<g transform="translate(799 114)" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"><circle cx="-8" cy="-8" r="42"/><path d="M23 23L50 50"/><polygon points="0.0,-23.0 5.9,-8.1 21.9,-7.1 9.5,3.1 13.5,18.6 0.0,10.0 -13.5,18.6 -9.5,3.1 -21.9,-7.1 -5.9,-8.1" transform="translate(-8 -7)" fill="#ff5c5c" stroke="none"/></g>
+<text x="799" y="262" font-size="27" font-weight="650" fill="#f0f6fc">Python reads the video</text><text x="799" y="298" font-size="23" fill="#9198a1">Finds your best rounds</text>
+<path d="M926 114h64m-20 -20l20 20l-20 20" fill="none" stroke="#9198a1" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="1027" y="24" width="180" height="180" rx="40" fill="#263442"/>
+<g transform="translate(1117 114)" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"><path d="M-34 -46H46a8 8 0 0 1 8 8V20"/><rect x="-54" y="-28" width="90" height="68" rx="9"/><path d="M-19 -12L9 6L-19 24Z" fill="#ff5c5c" stroke="#ff5c5c" stroke-width="5"/></g>
+<text x="1117" y="262" font-size="27" font-weight="650" fill="#f0f6fc">Your clips are ready</text><text x="1117" y="298" font-size="23" fill="#9198a1">Saved on your PC</text>
 </svg>

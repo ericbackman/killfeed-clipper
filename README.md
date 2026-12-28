@@ -4,7 +4,7 @@ Turns your Valorant games into clips by itself. Open the game and recording star
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/how-it-works-dark.svg">
-  <img src="docs/how-it-works-light.svg" alt="You play and it records by itself. It finds your best rounds. Your clips are ready.">
+  <img src="docs/how-it-works-light.svg" alt="Setup installs OBS. OBS starts by itself when you open Valorant. Python reads the video and finds your best rounds. Your clips are ready.">
 </picture>
 
 ## Install
