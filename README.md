@@ -2,6 +2,11 @@
 
 Turns your Valorant games into clips by itself. Open the game and recording starts. Close it, and your 3Ks, 4Ks, aces and won clutches are saved as clips.
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/how-it-works-dark.svg">
+  <img src="docs/how-it-works-light.svg" alt="A whole session is recorded. The kill feed is read in every round, counting only your own kills. A round with three of your kills becomes a clip.">
+</picture>
+
 ## Install
 
 You need Windows 10 or 11 and about 100 GB of free space.
@@ -39,15 +44,6 @@ The clip maker also works on its own, after setup:
 It prints every round with your kills, then saves clips in a `Clips` folder next to the recording. Add `--report` to see the list without saving anything, or `--min-kills 2` to keep double kills too.
 
 ## How it works
-
-```mermaid
-flowchart LR
-    A[Valorant opens] --> B[OBS starts recording]
-    B --> C[Valorant closes]
-    C --> D[Recording is saved]
-    D --> E[Clips are cut]
-    E --> F[Old recordings<br/>are deleted]
-```
 
 | File | What it does |
 |---|---|

@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 672" role="img" aria-labelledby="t d" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif">
+<title id="t">How Valorant Clips works</title>
+<desc id="d">A whole session is recorded from the moment Valorant opens until it closes. The tool reads the kill feed in each round, counts only the rows outlined as yours, and ignores the kills of a teammate you are spectating. A round with three of your kills is saved as a clip. Clips are kept, and old full recordings are deleted.</desc>
+<defs>
+<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a4f63"/><stop offset="1" stop-color="#1d2935"/></linearGradient>
+<clipPath id="scene"><rect x="40" y="292" width="700" height="290" rx="14"/></clipPath>
+<clipPath id="card"><rect x="860" y="292" width="380" height="214" rx="14"/></clipPath>
+</defs>
+<text x="40" y="42" font-size="26" font-weight="650" fill="#1f2328" text-anchor="start">Your whole session is recorded</text>
+<rect x="40.0" y="66" width="84.1" height="64" rx="5" fill="#2f3f4e"/>
+<rect x="128.1" y="66" width="58.3" height="64" rx="5" fill="#2f3f4e"/>
+<rect x="190.4" y="66" width="81.6" height="64" rx="5" fill="#2f3f4e"/>
+<rect x="276.0" y="66" width="61.6" height="64" rx="5" fill="#2f3f4e"/>
+<rect x="341.6" y="66" width="68.3" height="64" rx="5" fill="#2f3f4e"/>
+<rect x="365.5" y="80" width="5" height="36" rx="2.5" fill="#e6ea5e"/>
+<rect x="382.6" y="80" width="5" height="36" rx="2.5" fill="#e6ea5e"/>
+<rect x="413.9" y="66" width="61.6" height="64" rx="5" fill="#2f3f4e"/>
+<rect x="444.7" y="80" width="5" height="36" rx="2.5" fill="#e6ea5e"/>
+<rect x="479.5" y="66" width="123.2" height="64" rx="5" fill="#46617a"/>
+<rect x="523.9" y="80" width="5" height="36" rx="2.5" fill="#e6ea5e"/>
+<rect x="533.8" y="80" width="5" height="36" rx="2.5" fill="#e6ea5e"/>
+<rect x="543.6" y="80" width="5" height="36" rx="2.5" fill="#e6ea5e"/>
+<rect x="606.8" y="66" width="56.6" height="64" rx="5" fill="#2f3f4e"/>
+<rect x="667.4" y="66" width="53.3" height="64" rx="5" fill="#2f3f4e"/>
+<rect x="724.7" y="66" width="81.6" height="64" rx="5" fill="#2f3f4e"/>
+<rect x="810.3" y="66" width="65.0" height="64" rx="5" fill="#2f3f4e"/>
+<rect x="879.3" y="66" width="86.6" height="64" rx="5" fill="#2f3f4e"/>
+<rect x="913.9" y="80" width="5" height="36" rx="2.5" fill="#e6ea5e"/>
+<rect x="969.9" y="66" width="98.3" height="64" rx="5" fill="#2f3f4e"/>
+<rect x="1072.1" y="66" width="60.0" height="64" rx="5" fill="#2f3f4e"/>
+<rect x="1136.1" y="66" width="53.3" height="64" rx="5" fill="#2f3f4e"/>
+<rect x="1193.4" y="66" width="46.6" height="64" rx="5" fill="#2f3f4e"/>
+<rect x="478.5" y="63" width="125.2" height="70" rx="7" fill="none" stroke="#e6ea5e" stroke-width="4"/>
+<text x="40" y="162" font-size="20" font-weight="400" fill="#59636e" text-anchor="start">Valorant opens</text>
+<text x="1240" y="162" font-size="20" font-weight="400" fill="#59636e" text-anchor="end">Valorant closes</text>
+<path d="M479.5 137 L40 292 H740 L602.8 137 Z" fill="#8c98a5" fill-opacity=".28"/>
+<g clip-path="url(#scene)"><rect x="40" y="292" width="700" height="290" fill="url(#sky)"/><path d="M40 582 V470 L130 430 V400 H210 V440 L300 470 V582Z" fill="#16202a" opacity=".75"/><path d="M300 582 V500 L420 460 L560 505 V582Z" fill="#121a22" opacity=".8"/></g>
+<path d="M352 310H574l10 19l-10 19H352Z" fill="#5fbfa5"/><path d="M574 310H716V348H574l10 -19Z" fill="#e8605c"/>
+<path d="M486 329h54m-11 -9l11 9l-11 9" fill="none" stroke="#10201b" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="370" y="336" font-size="20" font-weight="650" fill="#0c1a16" text-anchor="start">You</text>
+<text x="698" y="336" font-size="20" font-weight="650" fill="#2a0806" text-anchor="end">Enemy</text>
+<rect x="350" y="308" width="368" height="42" rx="3" fill="none" stroke="#e6ea5e" stroke-width="5"/>
+<path d="M352 364H574l10 19l-10 19H352Z" fill="#5fbfa5"/><path d="M574 364H716V402H574l10 -19Z" fill="#e8605c"/>
+<path d="M486 383h54m-11 -9l11 9l-11 9" fill="none" stroke="#10201b" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="370" y="390" font-size="20" font-weight="650" fill="#0c1a16" text-anchor="start">You</text>
+<text x="698" y="390" font-size="20" font-weight="650" fill="#2a0806" text-anchor="end">Enemy</text>
+<rect x="350" y="362" width="368" height="42" rx="3" fill="none" stroke="#e6ea5e" stroke-width="5"/>
+<path d="M352 418H574l10 19l-10 19H352Z" fill="#5fbfa5"/><path d="M574 418H716V456H574l10 -19Z" fill="#e8605c"/>
+<path d="M486 437h54m-11 -9l11 9l-11 9" fill="none" stroke="#10201b" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="370" y="444" font-size="20" font-weight="650" fill="#0c1a16" text-anchor="start">You</text>
+<text x="698" y="444" font-size="20" font-weight="650" fill="#2a0806" text-anchor="end">Enemy</text>
+<rect x="350" y="416" width="368" height="42" rx="3" fill="none" stroke="#e6ea5e" stroke-width="5"/>
+<path d="M352 520H574l10 19l-10 19H352Z" fill="#5fbfa5"/><path d="M574 520H716V558H574l10 -19Z" fill="#e8605c"/>
+<path d="M486 539h54m-11 -9l11 9l-11 9" fill="none" stroke="#10201b" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="370" y="546" font-size="20" font-weight="650" fill="#0c1a16" text-anchor="start">Teammate</text>
+<text x="698" y="546" font-size="20" font-weight="650" fill="#2a0806" text-anchor="end">Enemy</text>
+<text x="330" y="391" font-size="22" font-weight="650" fill="#fff" text-anchor="end">Counted</text>
+<text x="330" y="546" font-size="20" font-weight="400" fill="#d3dde6" text-anchor="end">Ignored while you spectate</text>
+<path d="M352 488H716" stroke="#fff" stroke-opacity=".22" stroke-width="2" stroke-dasharray="3 7"/>
+<text x="40" y="622" font-size="24" font-weight="650" fill="#1f2328" text-anchor="start">It reads the kill feed and counts only your kills</text>
+<text x="40" y="654" font-size="20" font-weight="400" fill="#59636e" text-anchor="start">Valorant outlines your own row in yellow, so that is what it looks for.</text>
+<path d="M766 400H832m-17 -17l17 17l-17 17" fill="none" stroke="#59636e" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+<g clip-path="url(#card)"><rect x="860" y="292" width="380" height="214" fill="url(#sky)"/><path d="M860 506V430L960 400L1060 440L1160 392L1240 424V506Z" fill="#141e27" opacity=".8"/></g><circle cx="1050" cy="388" r="38" fill="#fff"/><path d="M1038 367L1072 388L1038 409Z" fill="#1d2935"/>
+<rect x="878" y="310" width="62" height="38" rx="7" fill="#e6ea5e"/>
+<text x="909" y="337" font-size="23" font-weight="750" fill="#1d2000" text-anchor="middle">3K</text>
+<text x="1220" y="488" font-size="20" font-weight="600" fill="#fff" text-anchor="end">0:17</text>
+<text x="860" y="546" font-size="24" font-weight="650" fill="#1f2328" text-anchor="start">You get the clip</text>
+<text x="860" y="578" font-size="20" font-weight="400" fill="#59636e" text-anchor="start">Triple kills and better, plus the</text>
+<text x="860" y="604" font-size="20" font-weight="400" fill="#59636e" text-anchor="start">clutches you win. Clips are kept;</text>
+<text x="860" y="630" font-size="20" font-weight="400" fill="#59636e" text-anchor="start">old full recordings are deleted.</text>
+</svg>
