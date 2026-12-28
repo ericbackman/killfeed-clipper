@@ -2,7 +2,9 @@
 
 Records your Valorant games by itself. Open the game and recording starts; close it and the recording is saved.
 
-**In progress:** finding your multikills and clutches in the recording and cutting them into clips.
+A second tool then watches the recording, finds your 3Ks, 4Ks, aces and won clutches, and saves each one as a clip.
+
+**In progress:** running that second tool automatically after each session. For now, start it yourself (see [Make clips](#make-clips)).
 
 ## Install
 
@@ -29,6 +31,15 @@ A 32-minute session at 1440p takes about 5.5 GB.
 
 If a recording fails, a message appears after you close the game, never during it.
 
+## Make clips
+
+```
+pip install -r requirements.txt
+python clipper/make_clips.py "C:\path\to\recording.mkv"
+```
+
+It prints every round with your kills, then saves clips in a `Clips` folder next to the recording. Add `--report` to see the list without saving anything, or `--min-kills 2` to keep double kills too.
+
 ## How it works
 
 ```mermaid
@@ -36,7 +47,7 @@ flowchart LR
     A[Valorant opens] --> B[OBS starts recording]
     B --> C[Valorant closes]
     C --> D[Recording is saved]
-    D --> E[Clips are cut<br/>in progress]
+    D --> E[Clips are cut]
     E --> F[Old recordings<br/>are deleted]
 ```
 
@@ -46,23 +57,42 @@ flowchart LR
 | `recorder/watch.py` | Follows the game process, starts and stops OBS, cleans up old recordings |
 | `recorder/configure_obs.py` | Writes the OBS profile and scene for your screen and graphics card |
 | `recorder/stop_on_request.lua` | Runs inside OBS and stops the recording cleanly |
+| `clipper/hud.py` | Reads the kill feed and score from one picture |
+| `clipper/match.py` | Turns those readings into rounds, kills and highlights |
+| `clipper/make_clips.py` | Cuts the clips, checks that they play, and marks the recording as done |
+
+### How your kills are found
+
+The tool looks at the top of the picture twice a second.
+
+- **Whose kill is it?** A kill feed row is teal on your team's side and red on the enemy's, and Valorant outlines *you* in yellow. The tool looks for that outline, so it needs no name and no text recognition.
+- **Spectating doesn't count.** When you're dead and watching a teammate, their kills have no yellow outline.
+- **Which round?** The score is matched against pictures of the digits. A change in the score ends the round and tells who won it.
+- **Clutches** come from counting deaths in the feed: four teammates down, you alive, round won.
+
+On the first real match it was tried on, it found all 7 of the player's kills, the one 3K, and the final score of 3-13. It was also developed on that match, so expect less than perfect results until it has seen more.
+
+Known limits: it expects the default teal, red and yellow colours, so a colour-blind mode for enemy highlights may not work. A teammate revived by Sage can make a round look like a clutch. Only 2560x1440 has been tried with real footage.
 
 Some choices worth knowing:
 
 - **It checks that recording really started.** The watcher waits for a new file with data in it, and retries if OBS fails.
 - **No open network port.** The watcher asks OBS to stop through a file instead of the OBS websocket server.
-- **Deleting is cautious.** A recording can go only after the clipping step writes `<recording>.done.json` beside it and at least 10 newer matches are finished. A missing or damaged marker protects the recording. Until the clipping step exists, nothing is deleted.
+- **Deleting is cautious.** A recording can go only after the clipping step writes `<recording>.done.json` beside it and at least 10 newer matches are finished. A missing or damaged marker protects the recording.
 - **It stays out of the game.** The watcher only looks for the game's name in the list of running programs. The picture comes from OBS's own game capture.
 
 Tested on one PC so far: Windows 11, AMD RX 9070 XT, 2560x1440. NVIDIA, Intel and software encoding are chosen automatically but have not been tested.
 
 ## Development
 
-The recorder uses only the Python standard library (3.11 or newer).
+Python 3.11 or newer. The recorder uses only the standard library; the clipper uses NumPy, OpenCV and a bundled ffmpeg.
 
 ```
-python -m unittest discover -s tests
+pip install -r requirements.txt pytest
+python -m pytest
 ```
+
+The tests draw their own pictures of the game's display, so the repository contains no gameplay footage.
 
 ## Licence
 
