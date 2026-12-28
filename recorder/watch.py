@@ -9,12 +9,15 @@ so nothing takes focus mid-match. Standard library only; Windows only.
 """
 import argparse
 import ctypes
+import json
 import logging
 import logging.handlers
 import os
+import re
 import shutil
 import subprocess
 import sys
+import threading
 import time
 from ctypes import wintypes
 from pathlib import Path
@@ -30,6 +33,13 @@ MIN_FREE_GB = 40  # about 3 hours at 30 Mbps
 START_TIMEOUT_S = 60
 STOP_TIMEOUT_S = 60
 MAX_STARTS = 3
+
+KEEP_MATCHES = 10
+RECORDING_NAME = re.compile(r"\d{4}-\d\d-\d\d_\d\d-\d\d-\d\d\.(mkv|mp4)")
+
+# Runs once per saved recording, after the game closes, with the recording's path
+# added as the last argument. Empty means off.
+AFTER_RECORDING: list[str] = []
 
 log = logging.getLogger("valorant-recorder")
 
@@ -81,6 +91,106 @@ def is_running(exe: str) -> bool:
 
 def recordings() -> set[Path]:
     return set(RECORDINGS.glob("*.mkv"))
+
+
+def done_marker(recording: Path) -> Path:
+    return recording.with_suffix(".done.json")
+
+
+def matches_if_done(recording: Path) -> int | None:
+    """Matches in a recording whose clips are finished, or None if it isn't marked done."""
+    try:
+        matches = json.loads(done_marker(recording).read_text(encoding="utf-8"))["matches"]
+    except FileNotFoundError:
+        return None
+    except (ValueError, KeyError, TypeError) as exc:
+        log.error("ignoring unreadable marker for %s: %r", recording.name, exc)
+        return None
+    if type(matches) is not int or matches < 0:
+        log.error("ignoring marker for %s: matches is %r", recording.name, matches)
+        return None
+    return matches
+
+
+def recordings_to_delete(folder: Path, keep_matches: int) -> list[Path]:
+    """Finished recordings older than the newest keep_matches matches, oldest first.
+
+    A recording qualifies only if the clipper marked it done with X.done.json.
+    Unmarked recordings are never returned, and count as zero matches.
+    Considers only files named the way OBS names ours, directly in the folder.
+    """
+    ours = [p for p in folder.iterdir() if p.is_file() and RECORDING_NAME.fullmatch(p.name)]
+    newer_matches = 0
+    excess = []
+    for path in sorted(ours, key=lambda p: p.name, reverse=True):
+        matches = matches_if_done(path)
+        if matches is None:
+            continue
+        if newer_matches >= keep_matches:
+            excess.append(path)
+        newer_matches += matches
+    return excess[::-1]
+
+
+def clean_up() -> None:
+    """Permanently delete the recordings that are no longer needed, with their markers."""
+    for path in recordings_to_delete(RECORDINGS, KEEP_MATCHES):
+        size_gb = path.stat().st_size / 1e9
+        path.unlink()
+        done_marker(path).unlink()
+        log.info("deleted old recording %s (%.1f GB)", path.name, size_gb)
+
+
+class AfterRecording:
+    """Runs AFTER_RECORDING for saved recordings, one at a time, without blocking the watcher."""
+
+    def __init__(self, command: list[str]):
+        self.command = command
+        self.queue: list[Path] = []
+        self.job: subprocess.Popen | None = None
+
+    def add(self, saved: list[Path]) -> None:
+        if self.command:
+            self.queue += saved
+
+    def step(self) -> list[str]:
+        """Collect a finished job and start the next. Returns the problems hit, if any."""
+        problems = []
+        if self.job is not None and self.job.poll() is not None:
+            log.info("after-recording command finished with exit code %d", self.job.returncode)
+            if self.job.returncode:
+                problems.append(f"Processing a recording failed (exit code {self.job.returncode})")
+            self.job = None
+            problems += try_clean_up()
+        if self.job is None and self.queue:
+            recording = self.queue.pop(0)
+            log.info("running after-recording command for %s", recording.name)
+            try:
+                self.job = subprocess.Popen(
+                    [*self.command, str(recording)],
+                    creationflags=subprocess.CREATE_NO_WINDOW | subprocess.IDLE_PRIORITY_CLASS,
+                )
+            except OSError as exc:
+                log.exception("after-recording command did not start")
+                problems.append(f"Processing a recording did not start: {exc}")
+        return problems
+
+
+def try_clean_up() -> list[str]:
+    try:
+        clean_up()
+        return []
+    except OSError as exc:
+        log.exception("clean-up failed")
+        return [f"Old recordings could not be cleaned up: {exc}"]
+
+
+def show(problems: list[str]) -> None:
+    """Message box on its own thread, so an unread one never stops the next recording."""
+    text = "\n".join(dict.fromkeys(problems)) + f"\n\nLog: {LOG_FILE}"
+    threading.Thread(
+        target=user32.MessageBoxW, args=(None, text, "Valorant recorder", 0x30), daemon=True
+    ).start()
 
 
 def start_obs() -> tuple[subprocess.Popen, Path]:
@@ -147,9 +257,10 @@ def stop_obs(obs: subprocess.Popen) -> None:
         obs.terminate()
 
 
-def record_session(game_exe: str) -> list[str]:
-    """Record until the game closes. Returns the problems hit, if any."""
+def record_session(game_exe: str) -> tuple[list[Path], list[str]]:
+    """Record until the game closes. Returns the files made and the problems hit."""
     problems: list[str] = []
+    saved: list[Path] = []
     obs = None
     starts = 0
     while is_running(game_exe):
@@ -160,7 +271,8 @@ def record_session(game_exe: str) -> list[str]:
         if obs is None and starts < MAX_STARTS:
             starts += 1
             try:
-                obs, _ = start_obs()
+                obs, path = start_obs()
+                saved.append(path)
             except (RuntimeError, OSError) as exc:
                 problems.append(f"Recording did not start: {exc}")
                 log.exception("start attempt %d failed", starts)
@@ -172,7 +284,7 @@ def record_session(game_exe: str) -> list[str]:
         except (RuntimeError, OSError) as exc:
             problems.append(str(exc))
             log.exception("stop failed")
-    return problems
+    return saved, problems
 
 
 def main() -> int:
@@ -195,15 +307,19 @@ def main() -> int:
 
     RECORDINGS.mkdir(parents=True, exist_ok=True)
     log.info("watching for %s", args.game_exe)
+    after = AfterRecording(AFTER_RECORDING)
     try:
         while True:
+            problems = []
             if is_running(args.game_exe):
-                problems = record_session(args.game_exe)
+                saved, problems = record_session(args.game_exe)
                 if args.once:
                     return 1 if problems else 0
-                if problems:
-                    text = "\n".join(dict.fromkeys(problems)) + f"\n\nLog: {LOG_FILE}"
-                    user32.MessageBoxW(None, text, "Valorant recorder", 0x30)
+                after.add(saved)
+                problems += try_clean_up()
+            problems += after.step()
+            if problems:
+                show(problems)
             time.sleep(POLL_S)
     except Exception:
         log.exception("watcher crashed")
