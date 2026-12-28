@@ -1,4 +1,9 @@
-__pycache__/
+# Personal settings, footage and logs never belong in the repository.
+config.toml
 .env
 *.mkv
 *.mp4
+*.done.json
+*.log
+.venv/
+__pycache__/

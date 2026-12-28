@@ -1,0 +1,21 @@
+# setup.bat copies this to config.toml. Edit config.toml, then run setup.bat again.
+
+# Your Valorant name exactly as it shows in the kill feed, without the #tag.
+player_name = ''
+
+# Where full recordings are saved.
+recordings_dir = '~/Videos/Valorant'
+
+# Full recordings are deleted once their clips are made and at least this many
+# newer matches have been recorded. Clips are never deleted.
+keep_matches = 10
+
+# Don't start recording with less free space than this.
+min_free_gb = 40
+
+# This project's own copy of OBS. An OBS you already use is not touched.
+obs_dir = '~/OBS-Studio'
+
+# Advanced: a command to run on each finished recording, for example
+# ['C:\path\python.exe', 'C:\path\script.py']. The recording's path is added at the end.
+after_recording = []

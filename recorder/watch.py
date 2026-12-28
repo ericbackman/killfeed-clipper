@@ -22,24 +22,16 @@ import time
 from ctypes import wintypes
 from pathlib import Path
 
+from settings import Settings, load
+
 GAME_EXE = "VALORANT-Win64-Shipping.exe"
-OBS_ROOT = Path.home() / "OBS-Studio"
-RECORDINGS = Path.home() / "Videos" / "Valorant"
-STOP_FILE = OBS_ROOT / "stop-recording.request"
-LOG_FILE = OBS_ROOT / "watcher.log"
 
 POLL_S = 3
-MIN_FREE_GB = 40  # about 3 hours at 30 Mbps
 START_TIMEOUT_S = 60
 STOP_TIMEOUT_S = 60
 MAX_STARTS = 3
 
-KEEP_MATCHES = 10
 RECORDING_NAME = re.compile(r"\d{4}-\d\d-\d\d_\d\d-\d\d-\d\d\.(mkv|mp4)")
-
-# Runs once per saved recording, after the game closes, with the recording's path
-# added as the last argument. Empty means off.
-AFTER_RECORDING: list[str] = []
 
 log = logging.getLogger("valorant-recorder")
 
@@ -89,8 +81,12 @@ def is_running(exe: str) -> bool:
         kernel32.CloseHandle(snapshot)
 
 
-def recordings() -> set[Path]:
-    return set(RECORDINGS.glob("*.mkv"))
+def stop_file(settings: Settings) -> Path:
+    return settings.obs_dir / "stop-recording.request"
+
+
+def log_file(settings: Settings) -> Path:
+    return settings.obs_dir / "watcher.log"
 
 
 def done_marker(recording: Path) -> Path:
@@ -132,9 +128,9 @@ def recordings_to_delete(folder: Path, keep_matches: int) -> list[Path]:
     return excess[::-1]
 
 
-def clean_up() -> None:
+def clean_up(settings: Settings) -> None:
     """Permanently delete the recordings that are no longer needed, with their markers."""
-    for path in recordings_to_delete(RECORDINGS, KEEP_MATCHES):
+    for path in recordings_to_delete(settings.recordings_dir, settings.keep_matches):
         size_gb = path.stat().st_size / 1e9
         path.unlink()
         done_marker(path).unlink()
@@ -142,15 +138,15 @@ def clean_up() -> None:
 
 
 class AfterRecording:
-    """Runs AFTER_RECORDING for saved recordings, one at a time, without blocking the watcher."""
+    """Runs the after_recording command per saved recording, one at a time, in the background."""
 
-    def __init__(self, command: list[str]):
-        self.command = command
+    def __init__(self, settings: Settings):
+        self.settings = settings
         self.queue: list[Path] = []
         self.job: subprocess.Popen | None = None
 
     def add(self, saved: list[Path]) -> None:
-        if self.command:
+        if self.settings.after_recording:
             self.queue += saved
 
     def step(self) -> list[str]:
@@ -161,13 +157,13 @@ class AfterRecording:
             if self.job.returncode:
                 problems.append(f"Processing a recording failed (exit code {self.job.returncode})")
             self.job = None
-            problems += try_clean_up()
+            problems += try_clean_up(self.settings)
         if self.job is None and self.queue:
             recording = self.queue.pop(0)
             log.info("running after-recording command for %s", recording.name)
             try:
                 self.job = subprocess.Popen(
-                    [*self.command, str(recording)],
+                    [*self.settings.after_recording, str(recording)],
                     creationflags=subprocess.CREATE_NO_WINDOW | subprocess.IDLE_PRIORITY_CLASS,
                 )
             except OSError as exc:
@@ -176,38 +172,38 @@ class AfterRecording:
         return problems
 
 
-def try_clean_up() -> list[str]:
+def try_clean_up(settings: Settings) -> list[str]:
     try:
-        clean_up()
+        clean_up(settings)
         return []
     except OSError as exc:
         log.exception("clean-up failed")
         return [f"Old recordings could not be cleaned up: {exc}"]
 
 
-def show(problems: list[str]) -> None:
+def show(problems: list[str], log_path: Path) -> None:
     """Message box on its own thread, so an unread one never stops the next recording."""
-    text = "\n".join(dict.fromkeys(problems)) + f"\n\nLog: {LOG_FILE}"
+    text = "\n".join(dict.fromkeys(problems)) + f"\n\nLog: {log_path}"
     threading.Thread(
         target=user32.MessageBoxW, args=(None, text, "Valorant recorder", 0x30), daemon=True
     ).start()
 
 
-def start_obs() -> tuple[subprocess.Popen, Path]:
+def start_obs(settings: Settings) -> tuple[subprocess.Popen, Path]:
     """Start OBS recording and prove it: a new file must appear and grow."""
-    free_gb = shutil.disk_usage(RECORDINGS).free / 1e9
-    if free_gb < MIN_FREE_GB:
-        raise RuntimeError(f"only {free_gb:.0f} GB free, need {MIN_FREE_GB} GB")
+    free_gb = shutil.disk_usage(settings.recordings_dir).free / 1e9
+    if free_gb < settings.min_free_gb:
+        raise RuntimeError(f"only {free_gb:.0f} GB free, need {settings.min_free_gb} GB")
     if is_running("obs64.exe"):
         raise RuntimeError("OBS is already open, so automatic recording left it alone")
 
-    STOP_FILE.unlink(missing_ok=True)
+    stop_file(settings).unlink(missing_ok=True)
     # A leftover marker from a crash makes OBS open a dialog and wait for a click.
-    for marker in (OBS_ROOT / "config/obs-studio/.sentinel").glob("run_*"):
+    for marker in (settings.obs_dir / "config/obs-studio/.sentinel").glob("run_*"):
         marker.unlink()
 
-    before = recordings()
-    exe = OBS_ROOT / "bin/64bit/obs64.exe"
+    before = set(settings.recordings_dir.glob("*.mkv"))
+    exe = settings.obs_dir / "bin/64bit/obs64.exe"
     show_minimized_no_focus = subprocess.STARTUPINFO(
         dwFlags=subprocess.STARTF_USESHOWWINDOW, wShowWindow=7
     )
@@ -215,12 +211,12 @@ def start_obs() -> tuple[subprocess.Popen, Path]:
         [str(exe), "--portable", "--minimize-to-tray", "--startrecording",
          "--profile", "Valorant", "--collection", "Valorant"],
         cwd=exe.parent,
-        env={**os.environ, "VALORANT_STOP_FILE": str(STOP_FILE)},
+        env={**os.environ, "VALORANT_STOP_FILE": str(stop_file(settings))},
         startupinfo=show_minimized_no_focus,
     )
     deadline = time.monotonic() + START_TIMEOUT_S
     while time.monotonic() < deadline and obs.poll() is None:
-        for path in recordings() - before:
+        for path in set(settings.recordings_dir.glob("*.mkv")) - before:
             if path.stat().st_size > 0:
                 log.info("recording to %s", path)
                 return obs, path
@@ -230,15 +226,15 @@ def start_obs() -> tuple[subprocess.Popen, Path]:
     raise RuntimeError("OBS started but no recording file appeared")
 
 
-def stop_obs(obs: subprocess.Popen) -> None:
+def stop_obs(obs: subprocess.Popen, request: Path) -> None:
     """Stop the recording cleanly, then close OBS."""
-    STOP_FILE.touch()
+    request.touch()
     deadline = time.monotonic() + STOP_TIMEOUT_S
     # The Lua script deletes the file once the recording is fully written.
-    while STOP_FILE.exists() and obs.poll() is None and time.monotonic() < deadline:
+    while request.exists() and obs.poll() is None and time.monotonic() < deadline:
         time.sleep(0.5)
-    if STOP_FILE.exists():
-        STOP_FILE.unlink()
+    if request.exists():
+        request.unlink()
         raise RuntimeError("OBS did not confirm that the recording stopped; OBS was left open")
 
     @WNDENUMPROC
@@ -257,7 +253,7 @@ def stop_obs(obs: subprocess.Popen) -> None:
         obs.terminate()
 
 
-def record_session(game_exe: str) -> tuple[list[Path], list[str]]:
+def record_session(game_exe: str, settings: Settings) -> tuple[list[Path], list[str]]:
     """Record until the game closes. Returns the files made and the problems hit."""
     problems: list[str] = []
     saved: list[Path] = []
@@ -271,7 +267,7 @@ def record_session(game_exe: str) -> tuple[list[Path], list[str]]:
         if obs is None and starts < MAX_STARTS:
             starts += 1
             try:
-                obs, path = start_obs()
+                obs, path = start_obs(settings)
                 saved.append(path)
             except (RuntimeError, OSError) as exc:
                 problems.append(f"Recording did not start: {exc}")
@@ -279,7 +275,7 @@ def record_session(game_exe: str) -> tuple[list[Path], list[str]]:
         time.sleep(POLL_S)
     if obs is not None:
         try:
-            stop_obs(obs)
+            stop_obs(obs, stop_file(settings))
             log.info("game closed, recording saved")
         except (RuntimeError, OSError) as exc:
             problems.append(str(exc))
@@ -292,9 +288,10 @@ def main() -> int:
     parser.add_argument("--game-exe", default=GAME_EXE, help="process to follow")
     parser.add_argument("--once", action="store_true", help="exit after one session (for tests)")
     args = parser.parse_args()
+    settings = load()
 
     handler = logging.handlers.RotatingFileHandler(
-        LOG_FILE, maxBytes=500_000, backupCount=1, encoding="utf-8"
+        log_file(settings), maxBytes=500_000, backupCount=1, encoding="utf-8"
     )
     logging.basicConfig(
         level=logging.INFO, handlers=[handler], format="%(asctime)s %(levelname)s %(message)s"
@@ -305,21 +302,21 @@ def main() -> int:
         log.error("another watcher is already running")
         return 1
 
-    RECORDINGS.mkdir(parents=True, exist_ok=True)
+    settings.recordings_dir.mkdir(parents=True, exist_ok=True)
     log.info("watching for %s", args.game_exe)
-    after = AfterRecording(AFTER_RECORDING)
+    after = AfterRecording(settings)
     try:
         while True:
             problems = []
             if is_running(args.game_exe):
-                saved, problems = record_session(args.game_exe)
+                saved, problems = record_session(args.game_exe, settings)
                 if args.once:
                     return 1 if problems else 0
                 after.add(saved)
-                problems += try_clean_up()
+                problems += try_clean_up(settings)
             problems += after.step()
             if problems:
-                show(problems)
+                show(problems, log_file(settings))
             time.sleep(POLL_S)
     except Exception:
         log.exception("watcher crashed")

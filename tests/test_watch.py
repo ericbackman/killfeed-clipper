@@ -4,9 +4,11 @@ import tempfile
 import time
 import unittest
 from pathlib import Path
-from unittest import mock
+
+sys.path.insert(0, str(Path(__file__).parent.parent / "recorder"))
 
 import watch
+from settings import Settings
 
 NAMES = [f"2027-01-0{day}_20-00-00.mkv" for day in range(1, 6)]  # oldest first
 
@@ -68,8 +70,7 @@ class CleanUp(TempFolder):
     def test_removes_recording_and_marker_only(self):
         old, new = self.add(NAMES[0], 1), self.add(NAMES[1], 10)
         clip = self.add("clips/ace.mp4")
-        with mock.patch.object(watch, "RECORDINGS", self.folder):
-            watch.clean_up()
+        watch.clean_up(Settings(recordings_dir=self.folder))
         left = {p for p in self.folder.rglob("*") if p.is_file()}
         self.assertEqual(left, {new, watch.done_marker(new), clip})
         self.assertFalse(old.exists())
@@ -78,14 +79,14 @@ class CleanUp(TempFolder):
 class AfterRecording(TempFolder):
     def run_all(self, code):
         """Run `code` for two recordings; return the problems reported."""
-        after = watch.AfterRecording([sys.executable, "-c", code])
+        after = watch.AfterRecording(Settings(
+            recordings_dir=self.folder, after_recording=[sys.executable, "-c", code]))
         after.add([self.add(NAMES[0]), self.add(NAMES[1])])
         problems = []
         deadline = time.monotonic() + 20
-        with mock.patch.object(watch, "RECORDINGS", self.folder):
-            while (after.queue or after.job) and time.monotonic() < deadline:
-                problems += after.step()
-                time.sleep(0.02)
+        while (after.queue or after.job) and time.monotonic() < deadline:
+            problems += after.step()
+            time.sleep(0.02)
         return problems
 
     def test_command_gets_each_path(self):
@@ -96,7 +97,7 @@ class AfterRecording(TempFolder):
         self.assertEqual(len(self.run_all("raise SystemExit(3)")), 2)
 
     def test_empty_command_does_nothing(self):
-        after = watch.AfterRecording([])
+        after = watch.AfterRecording(Settings(recordings_dir=self.folder))
         after.add([self.add(NAMES[0])])
         self.assertEqual(after.step(), [])
         self.assertIsNone(after.job)

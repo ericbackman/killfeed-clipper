@@ -1,3 +1,4 @@
+# Development tool, for 2560x1440 recordings.
 # Cut two small, silent sample videos from a finished recording, for building the kill parser.
 # round=up makes sample frame n show the source frame at exactly n/fps seconds.
 param([Parameter(Mandatory)][string]$Source, [string]$OutDir = "$HOME\Videos\Valorant\samples")
