@@ -89,6 +89,16 @@ def log_file(settings: Settings) -> Path:
     return settings.obs_dir / "watcher.log"
 
 
+def clips_log(settings: Settings) -> Path:
+    return settings.obs_dir / "clips.log"
+
+
+def unfinished_recordings(folder: Path) -> list[Path]:
+    """Recordings without a done marker, oldest first, e.g. because the PC was shut down."""
+    return sorted(p for p in folder.iterdir()
+                  if p.is_file() and RECORDING_NAME.fullmatch(p.name) and not done_marker(p).exists())
+
+
 def done_marker(recording: Path) -> Path:
     return recording.with_suffix(".done.json")
 
@@ -155,17 +165,21 @@ class AfterRecording:
         if self.job is not None and self.job.poll() is not None:
             log.info("after-recording command finished with exit code %d", self.job.returncode)
             if self.job.returncode:
-                problems.append(f"Processing a recording failed (exit code {self.job.returncode})")
+                problems.append("Making clips from a recording failed. "
+                                f"Details: {clips_log(self.settings)}")
             self.job = None
             problems += try_clean_up(self.settings)
         if self.job is None and self.queue:
             recording = self.queue.pop(0)
             log.info("running after-recording command for %s", recording.name)
             try:
-                self.job = subprocess.Popen(
-                    [*self.settings.after_recording, str(recording)],
-                    creationflags=subprocess.CREATE_NO_WINDOW | subprocess.IDLE_PRIORITY_CLASS,
-                )
+                with open(clips_log(self.settings), "ab") as output:
+                    self.job = subprocess.Popen(
+                        [*self.settings.after_recording, str(recording)],
+                        stdout=output, stderr=subprocess.STDOUT,
+                        env={**os.environ, "PYTHONIOENCODING": "utf-8"},
+                        creationflags=subprocess.CREATE_NO_WINDOW | subprocess.IDLE_PRIORITY_CLASS,
+                    )
             except OSError as exc:
                 log.exception("after-recording command did not start")
                 problems.append(f"Processing a recording did not start: {exc}")
@@ -305,6 +319,9 @@ def main() -> int:
     settings.recordings_dir.mkdir(parents=True, exist_ok=True)
     log.info("watching for %s", args.game_exe)
     after = AfterRecording(settings)
+    # If OBS is open it may still be writing one of these, so leave them for next time.
+    if not is_running("obs64.exe"):
+        after.add(unfinished_recordings(settings.recordings_dir))
     try:
         while True:
             problems = []

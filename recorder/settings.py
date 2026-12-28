@@ -3,18 +3,23 @@ import tomllib
 from dataclasses import dataclass, field, fields
 from pathlib import Path
 
-CONFIG_FILE = Path(__file__).resolve().parent.parent / "config.toml"
+ROOT = Path(__file__).resolve().parent.parent
+CONFIG_FILE = ROOT / "config.toml"
+
+
+def make_clips_command() -> list[str]:
+    return [str(ROOT / ".venv/Scripts/python.exe"), str(ROOT / "clipper/make_clips.py")]
 
 
 @dataclass(frozen=True)
 class Settings:
-    player_name: str = ""
     recordings_dir: Path = Path("~/Videos/Valorant")
     obs_dir: Path = Path("~/OBS-Studio")
     keep_matches: int = 10
     min_free_gb: int = 40
     # Runs once per saved recording, with the recording's path added as the last argument.
-    after_recording: list[str] = field(default_factory=list)
+    # An empty list turns it off.
+    after_recording: list[str] = field(default_factory=make_clips_command)
 
 
 def load(path: Path = CONFIG_FILE) -> Settings:

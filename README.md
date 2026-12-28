@@ -1,10 +1,6 @@
 # Valorant Clips
 
-Records your Valorant games by itself. Open the game and recording starts; close it and the recording is saved.
-
-A second tool then watches the recording, finds your 3Ks, 4Ks, aces and won clutches, and saves each one as a clip.
-
-**In progress:** running that second tool automatically after each session. For now, start it yourself (see [Make clips](#make-clips)).
+Turns your Valorant games into clips by itself. Open the game and recording starts. Close it, and your 3Ks, 4Ks, aces and won clutches are saved as clips.
 
 ## Install
 
@@ -13,13 +9,14 @@ You need Windows 10 or 11 and about 100 GB of free space.
 1. Click the green **Code** button at the top of this page, then **Download ZIP**.
 2. Right-click the downloaded file and choose **Extract All**. Put the folder somewhere it can stay, such as Documents.
 3. Open the folder and double-click **setup.bat**. If Windows shows a "protected your PC" message, choose **More info**, then **Run anyway**.
-4. Type your Valorant name when it asks.
 
 Setup downloads what it needs and tells you when it's done.
 
 ## Use
 
-Play Valorant. Recordings are saved in `Videos\Valorant`, one file for each time you open the game. They contain the game's picture and sound, not your microphone, Discord or music.
+Play Valorant, then close it. Your clips appear in `Videos\Valorant\Clips` a few minutes later. A 32-minute session took about 3 minutes.
+
+The full recordings are in `Videos\Valorant`, one file for each time you open the game. They are deleted once their clips are made and you have played 10 more matches. Clips are never deleted. Both contain the game's picture and sound, not your microphone, Discord or music.
 
 A 32-minute session at 1440p takes about 5.5 GB.
 
@@ -27,15 +24,16 @@ A 32-minute session at 1440p takes about 5.5 GB.
 |---|---|
 | Change a setting | Edit `config.toml` in Notepad, then run `setup.bat` again |
 | Stop automatic recording | Double-click `uninstall.bat` (your recordings stay) |
-| Find out why something didn't record | Open `watcher.log` in the `OBS-Studio` folder in your user folder |
+| Find out what went wrong | Open `watcher.log` (recording) or `clips.log` (clips) in the `OBS-Studio` folder in your user folder |
 
 If a recording fails, a message appears after you close the game, never during it.
 
-## Make clips
+### Use it on any recording
+
+The clip maker also works on its own, after setup:
 
 ```
-pip install -r requirements.txt
-python clipper/make_clips.py "C:\path\to\recording.mkv"
+.venv\Scripts\python clipper\make_clips.py "C:\path\to\recording.mkv"
 ```
 
 It prints every round with your kills, then saves clips in a `Clips` folder next to the recording. Add `--report` to see the list without saving anything, or `--min-kills 2` to keep double kills too.
@@ -53,7 +51,7 @@ flowchart LR
 
 | File | What it does |
 |---|---|
-| `setup.ps1` | Installs a separate portable OBS (checksum verified) and starts the watcher at sign-in |
+| `setup.ps1` | Installs the clip maker and a separate portable OBS (checksum verified), and starts the watcher at sign-in |
 | `recorder/watch.py` | Follows the game process, starts and stops OBS, cleans up old recordings |
 | `recorder/configure_obs.py` | Writes the OBS profile and scene for your screen and graphics card |
 | `recorder/stop_on_request.lua` | Runs inside OBS and stops the recording cleanly |
@@ -76,6 +74,7 @@ Known limits: it expects the default teal, red and yellow colours, so a colour-b
 
 Some choices worth knowing:
 
+- **A shutdown loses nothing.** Recordings that never got their clips are picked up at the next sign-in.
 - **It checks that recording really started.** The watcher waits for a new file with data in it, and retries if OBS fails.
 - **No open network port.** The watcher asks OBS to stop through a file instead of the OBS websocket server.
 - **Deleting is cautious.** A recording can go only after the clipping step writes `<recording>.done.json` beside it and at least 10 newer matches are finished. A missing or damaged marker protects the recording.

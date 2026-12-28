@@ -26,11 +26,16 @@ class LoadSettings(unittest.TestCase):
         self.assertEqual(self.load("").recordings_dir, Path.home() / "Videos/Valorant")
 
     def test_other_alphabets_and_byte_order_mark(self):
-        self.assertEqual(self.load("player_name = '게임'", "utf-8-sig").player_name, "게임")
+        self.assertEqual(self.load("recordings_dir = 'D:/게임'", "utf-8-sig").recordings_dir,
+                         Path("D:/게임"))
+
+    def test_clips_are_made_unless_turned_off(self):
+        self.assertTrue(Path(self.load("").after_recording[1]).is_file())
+        self.assertEqual(self.load("after_recording = []").after_recording, [])
 
     def test_mistakes_stop_with_a_message(self):
         for text in ("keep_matchs = 3", "keep_matches = '3'", "keep_matches = 0",
-                     "keep_matches = true", "after_recording = 'x'", "player_name = "):
+                     "keep_matches = true", "after_recording = 'x'", "keep_matches = "):
             with self.subTest(text), self.assertRaises(SystemExit):
                 self.load(text)
 

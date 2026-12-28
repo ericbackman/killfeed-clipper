@@ -80,7 +80,7 @@ class AfterRecording(TempFolder):
     def run_all(self, code):
         """Run `code` for two recordings; return the problems reported."""
         after = watch.AfterRecording(Settings(
-            recordings_dir=self.folder, after_recording=[sys.executable, "-c", code]))
+            recordings_dir=self.folder, obs_dir=self.folder, after_recording=[sys.executable, "-c", code]))
         after.add([self.add(NAMES[0]), self.add(NAMES[1])])
         problems = []
         deadline = time.monotonic() + 20
@@ -94,13 +94,22 @@ class AfterRecording(TempFolder):
         self.assertEqual(len(list(self.folder.glob("*.ran"))), 2)
 
     def test_failure_is_reported(self):
-        self.assertEqual(len(self.run_all("raise SystemExit(3)")), 2)
+        self.assertEqual(len(self.run_all("raise SystemExit('disk is full')")), 2)
+        self.assertIn("disk is full", (self.folder / "clips.log").read_text())
 
     def test_empty_command_does_nothing(self):
-        after = watch.AfterRecording(Settings(recordings_dir=self.folder))
+        after = watch.AfterRecording(Settings(recordings_dir=self.folder, after_recording=[]))
         after.add([self.add(NAMES[0])])
         self.assertEqual(after.step(), [])
         self.assertIsNone(after.job)
+
+    def test_interrupted_recordings_are_picked_up_again(self):
+        self.add(NAMES[1])
+        self.add(NAMES[0])
+        self.add(NAMES[2], 1)
+        self.add("holiday.mp4")
+        found = watch.unfinished_recordings(self.folder)
+        self.assertEqual([p.name for p in found], NAMES[:2])
 
 
 if __name__ == "__main__":

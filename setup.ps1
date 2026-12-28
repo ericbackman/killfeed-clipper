@@ -1,6 +1,5 @@
 # One-step setup. Safe to run again: it keeps your settings, recordings and clips.
 param(
-    [string]$PlayerName,
     [switch]$NoAutoStart  # set everything up, but don't start recording automatically
 )
 $ErrorActionPreference = 'Stop'
@@ -47,7 +46,7 @@ try {
         throw 'Please close Valorant and OBS first, then run setup again.'
     }
 
-    Write-Host '1/4  Checking for Python...'
+    Write-Host '1/5  Checking for Python...'
     $python = Find-Python
     if (-not $python) {
         Write-Host '     Installing Python (this can take a few minutes)...'
@@ -57,22 +56,23 @@ try {
         if (-not $python) { throw 'Python could not be installed. Get it from python.org, then run setup again.' }
     }
 
-    Write-Host '2/4  Saving your settings...'
-    if (-not (Test-Path $Config)) {
-        while (-not $PlayerName) {
-            $PlayerName = (Read-Host '     Your Valorant name, without the #tag').Trim()
-        }
-        # A TOML literal string: no escaping needed, but it cannot contain a single quote.
-        if ($PlayerName -match "['#]") { throw 'Enter only the name: no quotes, and nothing from the # onwards.' }
-        $text = [IO.File]::ReadAllText((Join-Path $PSScriptRoot 'config.example.toml'))
-        $text = $text.Replace("player_name = ''", "player_name = '$PlayerName'")
-        [IO.File]::WriteAllText($Config, $text)  # UTF-8, so any alphabet works
+    Write-Host '2/5  Getting the clip maker (this can take a minute)...'
+    $venv = Join-Path $PSScriptRoot '.venv'
+    $venvPython = Join-Path $venv 'Scripts\python.exe'
+    if (-not (Test-Path $venvPython)) {
+        & $python -m venv $venv
+        if ($LASTEXITCODE) { throw "The clip maker's folder could not be created." }
     }
+    & $venvPython -m pip install --quiet --disable-pip-version-check -r (Join-Path $PSScriptRoot 'requirements.txt')
+    if ($LASTEXITCODE) { throw 'The clip maker could not be installed. Check your internet connection and run setup again.' }
+
+    Write-Host '3/5  Saving your settings...'
+    if (-not (Test-Path $Config)) { Copy-Item (Join-Path $PSScriptRoot 'config.example.toml') $Config }
     $recorder = Join-Path $PSScriptRoot 'recorder'
     $obsDir = & $python -c "import sys; sys.path.insert(0, sys.argv[1]); from settings import load; print(load().obs_dir)" $recorder
     if ($LASTEXITCODE) { throw 'Fix config.toml (see the message above), then run setup again.' }
 
-    Write-Host '3/4  Getting OBS, the recording program...'
+    Write-Host '4/5  Getting OBS, the recording program...'
     if (-not (Test-Path (Join-Path $obsDir 'bin\64bit\obs64.exe'))) {
         Write-Host '     Downloading about 225 MB...'
         Install-Obs $obsDir
@@ -81,10 +81,10 @@ try {
     if ($LASTEXITCODE) { throw 'OBS could not be set up (see the message above).' }
 
     if ($NoAutoStart) {
-        Write-Host '4/4  Skipped automatic recording, as asked.'
+        Write-Host '5/5  Skipped automatic recording, as asked.'
         exit 0
     }
-    Write-Host '4/4  Turning on automatic recording...'
+    Write-Host '5/5  Turning on automatic recording...'
     $user = "$env:USERDOMAIN\$env:USERNAME"
     $action = New-ScheduledTaskAction -Execute (Join-Path (Split-Path $python) 'pythonw.exe') `
         -Argument "`"$(Join-Path $recorder 'watch.py')`"" -WorkingDirectory $recorder
@@ -101,7 +101,7 @@ try {
     if ((Get-ScheduledTask $TaskName).State -ne 'Running') {
         throw "Automatic recording did not start. Details: $(Join-Path $obsDir 'watcher.log')"
     }
-    Write-Host "`nAll set. Open Valorant and it records by itself; close Valorant and it saves." -ForegroundColor Green
+    Write-Host "`nAll set. Open Valorant and it records by itself. Close it and your clips are made." -ForegroundColor Green
 } catch {
     Write-Host "`nSetup stopped: $_" -ForegroundColor Red
     exit 1
