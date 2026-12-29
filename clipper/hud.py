@@ -109,13 +109,14 @@ def read_feed(strip):
 
 
 def likeness(a, b):
-    """How sure it is that two sightings show the same feed row, or 0 if they don't.
+    """How sure it is that a feed row (b) is one seen earlier (a), or 0 if it isn't.
 
     On real footage, one row scores 0.65 or more from frame to frame, and different names
     score 0.55 or less. The yellow outline must match too: a teammate's row and yours can
-    have names of the same length.
+    have names of the same length. Rows only ever move up, so a row further down is a new
+    one, even if it looks the same: some agents can revive, and be killed again.
     """
-    if (abs(a.split - b.split) > 8 or a.ally_death != b.ally_death
+    if (b.slot > a.slot or abs(a.split - b.split) > 8 or a.ally_death != b.ally_death
             or a.my_kill != b.my_kill or a.my_death != b.my_death):
         return 0
     # Allow a few pixels of drift by searching with a slightly narrower patch.
