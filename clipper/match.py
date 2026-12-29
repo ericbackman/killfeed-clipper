@@ -121,23 +121,38 @@ def find_clutch(rnd):
     return None
 
 
+def _kill_groups(mine, rules):
+    """Split one or two kills that are far apart, so "clip every kill" gives short clips.
+
+    Three kills or more stay together: the whole round is the highlight.
+    """
+    if rules.min_kills > 1 or len(mine) != 2 or mine[1] - mine[0] <= rules.before + rules.after:
+        return [mine]
+    return [[t] for t in mine]
+
+
 def find_highlights(rounds, rules):
+    """Pick the moments to clip. Clips never share footage: ones that would are joined."""
     out = []
     for r in rounds:
-        labels, moments = [], []
+        found = []
         mine = r.my_kills
         if len(mine) >= rules.min_kills:
-            labels.append("Ace" if len(mine) >= 5 else f"{len(mine)}K")
-            moments += [mine[0], mine[-1]]
+            for group in _kill_groups(mine, rules):
+                found.append(("Ace" if len(group) >= 5 else f"{len(group)}K", group[0], group[-1]))
         clutch = find_clutch(r) if r.won and rules.min_clutch else None
         if clutch and clutch[0] >= rules.min_clutch:
-            labels.append(f"1v{clutch[0]} clutch")
             # Run to the end of the round, so a defuse that wins it is included.
-            moments += [clutch[1], r.end - ROUND_END_TAIL]
-        if labels:
-            out.append(Highlight(r.game, r.number, " + ".join(labels),
-                                 max(0.0, min(moments) - rules.before),
-                                 max(moments) + rules.after))
+            found.append((f"1v{clutch[0]} clutch", clutch[1], r.end - ROUND_END_TAIL))
+        clips = []
+        for label, first, last in sorted(found, key=lambda f: f[1]):
+            start, end = max(0.0, first - rules.before), last + rules.after
+            if clips and start < clips[-1].end:
+                clips[-1].label += f" + {label}"
+                clips[-1].end = max(clips[-1].end, end)
+            else:
+                clips.append(Highlight(r.game, r.number, label, start, end))
+        out += clips
     return out
 
 

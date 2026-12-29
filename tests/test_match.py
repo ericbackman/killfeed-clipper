@@ -94,3 +94,33 @@ def test_lost_clutch_is_not_kept():
 
 def test_dead_players_do_not_clutch():
     assert find_clutch(one_round([loss(110, me=True), *(loss(120 + i) for i in range(3))])) is None
+
+
+def test_every_kill_gives_short_clips():
+    rnd = one_round([kill(110, True), kill(180, True)])
+    clips = find_highlights([rnd], Rules(min_kills=1))
+    assert [(h.label, h.start, h.end) for h in clips] == [("1K", 102, 115), ("1K", 172, 185)]
+
+
+def test_close_kills_share_one_clip():
+    rnd = one_round([kill(110, True), kill(121, True)])
+    assert labels(rnd, min_kills=1) == ["2K"]
+
+
+def test_big_rounds_are_never_split():
+    rnd = one_round([kill(t, True) for t in (110, 140, 180)])
+    assert labels(rnd, min_kills=1) == ["3K"]
+
+
+def test_two_far_kills_stay_together_when_2ks_are_asked_for():
+    assert labels(one_round([kill(110, True), kill(180, True)]), min_kills=2) == ["2K"]
+
+
+def test_clips_never_share_footage():
+    deaths = [loss(120 + i) for i in range(4)]
+    for times in ([105], [118], [105, 126], [105, 122, 130, 150], [118, 190]):
+        rnd = one_round(sorted([*deaths, *(kill(t, True) for t in times)], key=lambda k: k.time))
+        clips = find_highlights([rnd], Rules(min_kills=1))
+        assert all(a.end <= b.start for a, b in zip(clips, clips[1:]))
+        for t in times:
+            assert sum(h.start <= t <= h.end for h in clips) == 1

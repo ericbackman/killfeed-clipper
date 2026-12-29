@@ -20,6 +20,7 @@ import sys
 import threading
 import time
 from ctypes import wintypes
+from dataclasses import replace
 from pathlib import Path
 
 from settings import Settings, load
@@ -186,6 +187,17 @@ class AfterRecording:
         return problems
 
 
+def reload(settings: Settings) -> Settings:
+    """Pick up changes made with settings.bat. Keeps the old settings if the file is broken."""
+    try:
+        new = load()
+    except (SystemExit, OSError, ValueError) as exc:
+        log.error("kept the previous settings: %s", exc)
+        return settings
+    # Folders only change through setup.bat, which also tells OBS about them.
+    return replace(settings, keep_matches=new.keep_matches, after_recording=new.after_recording)
+
+
 def try_clean_up(settings: Settings) -> list[str]:
     try:
         clean_up(settings)
@@ -342,6 +354,7 @@ def main() -> int:
                 saved, problems = record_session(args.game_exe, settings)
                 if args.once:
                     return 1 if problems else 0
+                settings = after.settings = reload(settings)
                 after.add(saved)
                 problems += try_clean_up(settings)
             problems += after.step()

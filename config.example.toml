@@ -1,11 +1,19 @@
-# setup.bat copies this to config.toml. Edit config.toml, then run setup.bat again.
+# setup.bat copies this to config.toml.
+# The easy way to change the first three settings is to double-click settings.bat.
+# If you edit config.toml by hand, run setup.bat again afterwards.
 
-# Where full recordings are saved.
-recordings_dir = '~/Videos/Valorant'
+# How many of your kills in one round make a clip. 1 clips every kill, 5 only aces.
+clip_kills = 3
+
+# Also clip the clutches you win, however few kills they had.
+clip_clutches = true
 
 # Full recordings are deleted once their clips are made and at least this many
 # newer matches have been recorded. Clips are never deleted.
 keep_matches = 10
+
+# Where full recordings are saved.
+recordings_dir = '~/Videos/Valorant'
 
 # Don't start recording with less free space than this.
 min_free_gb = 40

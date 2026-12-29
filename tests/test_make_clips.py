@@ -12,6 +12,7 @@ sys.path.insert(0, str(Path(__file__).parent.parent / "clipper"))
 
 import video
 from make_clips import main
+from match import Kill, Round
 from test_hud import blank, draw_row, draw_score
 
 FPS = 4
@@ -52,6 +53,20 @@ def test_recording_to_clip(recording, capsys):
     assert clip.endswith("my game game 1 round 01 3K.mp4")
     assert video.probe(clip)[2] == pytest.approx(15, abs=1)
     assert not list(recording.parent.rglob("*.part.mp4"))
+
+
+def test_two_clips_from_one_round_get_their_own_files(tmp_path, monkeypatch, capsys):
+    source = tmp_path / "game.mkv"
+    source.touch()
+    kills = [Kill(t, ally_death=False, mine=True, my_death=False) for t in (20, 90)]
+    monkeypatch.setattr("match.analyze", lambda _: [Round(1, 4, 0, 120, True, kills)])
+    monkeypatch.setattr(video, "strips", lambda _: [])
+    monkeypatch.setattr(video, "probe", lambda _: (2560, 1440, 200))
+    monkeypatch.setattr(video, "cut", lambda source, target, start, end: target.touch())
+    main([str(source), "--min-kills", "1"])
+    assert "1K, 1K" in capsys.readouterr().out
+    assert sorted(p.name for p in (tmp_path / "Clips").iterdir()) == [
+        "game game 1 round 04 1K (2).mp4", "game game 1 round 04 1K.mp4"]
 
 
 def test_damaged_recording_is_never_marked_done(tmp_path):

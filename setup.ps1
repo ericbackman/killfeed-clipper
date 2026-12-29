@@ -102,6 +102,7 @@ try {
         throw "Automatic recording did not start. Details: $(Join-Path $obsDir 'watcher.log')"
     }
     Write-Host "`nAll set. Open Valorant and it records by itself. Close it and your clips are made." -ForegroundColor Green
+    Write-Host 'To choose which kills are clipped or how many games are kept, double-click settings.bat.'
 } catch {
     Write-Host "`nSetup stopped: $_" -ForegroundColor Red
     exit 1
