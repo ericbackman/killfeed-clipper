@@ -108,15 +108,19 @@ def read_feed(strip):
     return rows
 
 
-def same_row(a, b):
-    """True if two sightings show the same feed row, even after it moved up a slot."""
-    drift = abs(a.split - b.split)
-    if drift > 8 or a.ally_death != b.ally_death:
-        return False
+def likeness(a, b):
+    """How sure it is that two sightings show the same feed row, or 0 if they don't.
+
+    On real footage, one row scores 0.65 or more from frame to frame, and different names
+    score 0.55 or less. The yellow outline must match too: a teammate's row and yours can
+    have names of the same length.
+    """
+    if (abs(a.split - b.split) > 8 or a.ally_death != b.ally_death
+            or a.my_kill != b.my_kill or a.my_death != b.my_death):
+        return 0
     # Allow a few pixels of drift by searching with a slightly narrower patch.
     fit = cv2.matchTemplate(a.patch, b.patch[2:-2, 4:-4], cv2.TM_CCOEFF_NORMED).max()
-    # A row that hasn't moved at all needs less proof than one that has.
-    return fit > (0.4 if drift <= 2 and a.slot == b.slot else 0.75)
+    return fit if fit > 0.6 else 0
 
 
 def _score_templates():

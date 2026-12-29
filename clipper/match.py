@@ -55,10 +55,16 @@ class FeedTracker:
 
     def add(self, time, rows):
         free = [t for t in self._tracks if time - t["last"] <= ROW_GAP]
-        for row in rows:
-            track = next((t for t in free if hud.same_row(t["row"], row)), None)
-            if track:
-                free.remove(track)
+        # Best matches first, so a row that moved up isn't given to the row it replaced.
+        pairs = [(hud.likeness(t["row"], row), i, j)
+                 for i, t in enumerate(free) for j, row in enumerate(rows)]
+        matched = {}    # row number: track number
+        for score, i, j in sorted(pairs, reverse=True):
+            if score and j not in matched and i not in matched.values():
+                matched[j] = i
+        for j, row in enumerate(rows):
+            if j in matched:
+                track = free[matched[j]]
             else:
                 track = {"first": time, "seen": 0, "kill": 0, "death": 0}
                 self._tracks.append(track)
