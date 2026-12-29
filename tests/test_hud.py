@@ -82,6 +82,32 @@ def test_row_that_moves_up_counts_once():
     assert len(kills) == 2 and sum(k.mine for k in kills) == 1
 
 
+def test_my_row_is_not_taken_for_the_teammates_row_it_replaces():
+    # Both victims' names are equally long, so both rows are split at the same place.
+    tracker = FeedTracker()
+    for i in range(18):
+        frame = blank()
+        if i < 9:
+            draw_row(frame, 0, "friend", "enemy1")
+        if i >= 8:
+            draw_row(frame, 1 if i < 9 else 0, "me", "enemy2", me="killer")
+        tracker.add(i / 2, hud.read_feed(frame))
+    kills = tracker.kills()
+    assert [(k.time, k.mine) for k in kills] == [(0, False), (4, True)]
+
+
+def test_killing_a_revived_enemy_again_is_a_second_kill():
+    # The second row looks just like the first, and appears right after the first is gone.
+    tracker = FeedTracker()
+    slots = [1] * 7 + [0] * 3 + [None] + [2, 1] + [0] * 7
+    for i, slot in enumerate(slots):
+        frame = blank()
+        if slot is not None:
+            draw_row(frame, slot, "me", "enemy1", me="killer")
+        tracker.add(i / 2, hud.read_feed(frame))
+    assert [(k.time, k.mine) for k in tracker.kills()] == [(0, True), (5.5, True)]
+
+
 @pytest.mark.parametrize("score", [(0, 0), (1, 11), (3, 13), (7, 1), (12, 10), (14, 16), (9, 8)])
 @pytest.mark.parametrize("width", [2560, 3440])
 def test_score(score, width):
