@@ -4,7 +4,7 @@ Turns your Valorant games into clips by itself. Open the game and recording star
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/how-it-works-dark.svg">
-  <img src="docs/how-it-works-light.svg" alt="Valorant opens and OBS starts. You play and it records. Python cuts the clips and the big files are deleted.">
+  <img src="docs/how-it-works-light.svg" alt="Valorant opens and OBS starts. You play and it records. Python cuts the clips and the game recordings are deleted.">
 </picture>
 
 ## Install

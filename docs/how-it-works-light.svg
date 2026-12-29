@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 330" role="img" aria-labelledby="t" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" text-anchor="middle">
-<title id="t">Valorant opens and OBS starts. You play and it records. Python cuts the clips and the big files are deleted.</title>
+<title id="t">Valorant opens and OBS starts. You play and it records. Python cuts the clips and the game recordings are deleted.</title>
 <rect x="150" y="20" width="180" height="180" rx="40" fill="#263442"/>
 <g transform="translate(240 110)" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"><rect x="-54" y="-46" width="108" height="72" rx="9"/><path d="M0 26V46M-26 48H26"/><path d="M-9 -22a15 15 0 1 0 18 0M0 -31V-13" stroke="#ff5c5c" stroke-width="7"/></g>
 <text x="240" y="256" font-size="34" font-weight="650" fill="#1f2328">Valorant opens</text><text x="240" y="299" font-size="30" fill="#59636e">OBS starts</text>
@@ -10,5 +10,5 @@
 <path d="M798 110h84m-24 -24l24 24l-24 24" fill="none" stroke="#59636e" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
 <rect x="950" y="20" width="180" height="180" rx="40" fill="#263442"/>
 <g transform="translate(1040 110)" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"><path d="M-54 36V-36a8 8 0 0 1 8 -8h26l13 15H46a8 8 0 0 1 8 8V36a8 8 0 0 1 -8 8H-46a8 8 0 0 1 -8 -8Z"/><path d="M-11 -11L15 7L-11 25Z" fill="#ff5c5c" stroke="#ff5c5c" stroke-width="5"/></g>
-<text x="1040" y="256" font-size="34" font-weight="650" fill="#1f2328">Python cuts clips</text><text x="1040" y="299" font-size="30" fill="#59636e">Big files deleted</text>
+<text x="1040" y="256" font-size="34" font-weight="650" fill="#1f2328">Python cuts clips</text><text x="1040" y="299" font-size="30" fill="#59636e">Game recordings deleted</text>
 </svg>
