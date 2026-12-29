@@ -3,6 +3,7 @@ config.toml
 .env
 *.mkv
 *.mp4
+!docs/round-12-3k.mp4
 *.done.json
 *.log
 .venv/
