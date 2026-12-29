@@ -17,13 +17,15 @@ def clock(seconds):
 
 
 def report(rounds, highlights):
-    why = {(h.game, h.round): h.label for h in highlights}
+    why = {}
+    for h in highlights:
+        why.setdefault((h.game, h.round), []).append(h.label)
     result = {True: "won", False: "lost", None: "?"}
     lines = [f"{'Game':>4}  {'Round':>5}  {'Video time':<14}  {'Result':<6}  {'Kills':>5}  Clip"]
     for r in rounds:
         span = f"{clock(r.start)} - {clock(r.end)}"
         lines.append(f"{r.game:>4}  {r.number:>5}  {span:<14}  {result[r.won]:<6}  "
-                     f"{len(r.my_kills):>5}  {why.get((r.game, r.number), '')}".rstrip())
+                     f"{len(r.my_kills):>5}  {', '.join(why.get((r.game, r.number), []))}".rstrip())
     total = sum(len(r.my_kills) for r in rounds)
     lines.append(f"\n{total} kills in {len(rounds)} rounds, {len(highlights)} worth a clip.")
     return "\n".join(lines)
@@ -63,9 +65,12 @@ def main(argv=None):
         folder = args.clips or source.parent / "Clips"
         folder.mkdir(parents=True, exist_ok=True)
         length = video.probe(source)[2]
-        clips = []
+        clips, names = [], []
         for h in highlights:
-            target = folder / f"{source.stem} game {h.game} round {h.round:02d} {h.label}.mp4"
+            name = f"{source.stem} game {h.game} round {h.round:02d} {h.label}"
+            again = sum(n == name for n in names)
+            names.append(name)
+            target = folder / (f"{name} ({again + 1}).mp4" if again else f"{name}.mp4")
             video.cut(source, target, h.start, min(h.end, length or h.end))
             clips.append(str(target.resolve()))
             print(f"Saved {target}", flush=True)

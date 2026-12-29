@@ -33,9 +33,14 @@ class LoadSettings(unittest.TestCase):
         self.assertTrue(Path(self.load("").after_recording[1]).is_file())
         self.assertEqual(self.load("after_recording = []").after_recording, [])
 
+    def test_clip_settings_reach_the_clip_maker(self):
+        self.assertEqual(self.load("").after_recording[2:], ["--min-kills", "3"])
+        self.assertEqual(self.load("clip_kills = 1\nclip_clutches = false").after_recording[2:],
+                         ["--min-kills", "1", "--min-clutch", "0"])
+
     def test_mistakes_stop_with_a_message(self):
         for text in ("keep_matchs = 3", "keep_matches = '3'", "keep_matches = 0",
-                     "keep_matches = true", "after_recording = 'x'", "keep_matches = "):
+                     "keep_matches = true", "clip_kills = 0", "clip_clutches = 1", "clip_clutches = 'yes'", "after_recording = 'x'", "keep_matches = "):
             with self.subTest(text), self.assertRaises(SystemExit):
                 self.load(text)
 

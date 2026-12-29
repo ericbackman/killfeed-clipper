@@ -5,11 +5,12 @@ import threading
 import time
 import unittest
 from pathlib import Path
+from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).parent.parent / "recorder"))
 
 import watch
-from settings import Settings
+from settings import Settings, load
 
 NAMES = [f"2027-01-0{day}_20-00-00.mkv" for day in range(1, 6)]  # oldest first
 
@@ -75,6 +76,25 @@ class CleanUp(TempFolder):
         left = {p for p in self.folder.rglob("*") if p.is_file()}
         self.assertEqual(left, {new, watch.done_marker(new), clip})
         self.assertFalse(old.exists())
+
+
+class Reload(TempFolder):
+    def reload(self, text):
+        config = self.folder / "config.toml"
+        config.write_text(text)
+        now = Settings(recordings_dir=self.folder, keep_matches=10, after_recording=["old"])
+        with mock.patch.object(watch, "load", lambda: load(config)):
+            return now, watch.reload(now)
+
+    def test_new_choices_are_used_and_folders_stay(self):
+        _, new = self.reload("keep_matches = 4\nclip_kills = 1\nrecordings_dir = 'D:/other'")
+        self.assertEqual((new.keep_matches, new.recordings_dir), (4, self.folder))
+        self.assertEqual(new.after_recording[2:], ["--min-kills", "1"])
+
+    def test_broken_file_keeps_the_old_settings(self):
+        with self.assertLogs(watch.log, "ERROR"):
+            now, new = self.reload("keep_matches = ")
+        self.assertEqual(new, now)
 
 
 class AfterRecording(TempFolder):

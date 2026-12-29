@@ -1,6 +1,6 @@
 # Valorant Clips
 
-Turns your Valorant games into clips by itself. Open the game and recording starts. Close it, and your 3Ks, 4Ks, aces and won clutches are saved as clips.
+Turns your Valorant games into clips by itself. Open the game and recording starts. Close it, and your 3Ks, 4Ks, aces and won clutches are saved as clips. You can [change what gets clipped](#change-what-it-keeps).
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/how-it-works-dark.svg">
@@ -21,17 +21,26 @@ Setup downloads what it needs and tells you when it's done.
 
 Play Valorant, then close it. Your clips appear in `Videos\Valorant\Clips` a few minutes later. A 32-minute session took about 3 minutes.
 
-The full recordings are in `Videos\Valorant`, one file for each time you open the game. They are deleted once their clips are made and you have played 10 more matches. Clips are never deleted. Both contain the game's picture and sound, not your microphone, Discord or music.
+The full recordings are in `Videos\Valorant`, one file for each time you open the game. They are deleted once their clips are made and you have played 10 more matches (you can change that number). Clips are never deleted. Both contain the game's picture and sound, not your microphone, Discord or music.
 
 A 32-minute session at 1440p takes about 5.5 GB.
 
 | To do this | Do that |
 |---|---|
-| Change a setting | Edit `config.toml` in Notepad, then run `setup.bat` again |
+| Change what gets clipped or kept | Double-click `settings.bat` |
+| Change a folder | Edit `config.toml` in Notepad, then run `setup.bat` again |
 | Stop automatic recording | Double-click `uninstall.bat` (your recordings stay) |
 | Find out what went wrong | Open `watcher.log` (recording) or `clips.log` (clips) in the `OBS-Studio` folder in your user folder |
 
 If a recording fails, a message appears after you close the game, never during it.
+
+### Change what it keeps
+
+Double-click **settings.bat** and answer three questions. Press Enter to leave an answer as it is.
+
+- **How many kills make a clip?** Normally 3. Choose 1 to clip every kill, or 5 for aces only.
+- **Clip the clutches you win?** Normally yes, however few kills they had.
+- **How many games of full recordings stay on your PC?** Normally 10. A game takes roughly 5 GB. Older recordings are deleted for good; clips never are.
 
 ### Use it on any recording
 
@@ -41,7 +50,7 @@ The clip maker also works on its own, after setup:
 .venv\Scripts\python clipper\make_clips.py "C:\path\to\recording.mkv"
 ```
 
-It prints every round with your kills, then saves clips in a `Clips` folder next to the recording. Add `--report` to see the list without saving anything, or `--min-kills 2` to keep double kills too.
+It prints every round with your kills, then saves clips in a `Clips` folder next to the recording. Add `--report` to see the list without saving anything, or `--min-kills 2` to keep double kills too. Used this way, it ignores the answers you gave in `settings.bat`.
 
 ## How it works
 
@@ -49,6 +58,7 @@ It prints every round with your kills, then saves clips in a `Clips` folder next
 |---|---|
 | `setup.ps1` | Installs the clip maker and a separate portable OBS (checksum verified), and starts the watcher at sign-in |
 | `recorder/watch.py` | Follows the game process, starts and stops OBS, cleans up old recordings |
+| `recorder/change_settings.py` | Asks the questions in `settings.bat` and saves the answers |
 | `recorder/configure_obs.py` | Writes the OBS profile and scene for your screen and graphics card |
 | `recorder/stop_on_request.lua` | Runs inside OBS and stops the recording cleanly |
 | `clipper/hud.py` | Reads the kill feed and score from one picture |
@@ -73,7 +83,7 @@ Some choices worth knowing:
 - **A shutdown loses nothing.** Recordings that never got their clips are picked up at the next sign-in.
 - **It checks that recording really started.** The watcher waits for a new file with data in it, and retries if OBS fails.
 - **No open network port.** The watcher asks OBS to stop through a file instead of the OBS websocket server.
-- **Deleting is cautious.** A recording can go only after the clipping step writes `<recording>.done.json` beside it and at least 10 newer matches are finished. A missing or damaged marker protects the recording.
+- **Deleting is cautious.** A recording can go only after the clipping step writes `<recording>.done.json` beside it and enough newer matches are finished (10 unless you change it). A missing or damaged marker protects the recording.
 - **It stays out of the game.** The watcher only looks for the game's name in the list of running programs. The picture comes from OBS's own game capture.
 
 Tested on one PC so far: Windows 11, AMD RX 9070 XT, 2560x1440. NVIDIA, Intel and software encoding are chosen automatically but have not been tested.
