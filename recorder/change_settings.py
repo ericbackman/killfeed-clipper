@@ -50,7 +50,7 @@ def save(path: Path, values: dict[str, int | bool]) -> None:
 
 def main(path: Path = CONFIG_FILE, ask=input) -> None:
     now = load(path)
-    print("Valorant Clips settings\n")
+    print("Killfeed Clipper settings\n")
     kills = ask_number("How many kills in one round make a clip?\n"
                        "  1 = every kill, 3 = triple kills and better, 5 = only aces",
                        now.clip_kills, 5, ask)
@@ -59,7 +59,7 @@ def main(path: Path = CONFIG_FILE, ask=input) -> None:
                           now.clip_clutches, ask)
     print()
     keep = ask_number("How many games of full recordings should stay on your PC?\n"
-                      "  Each game takes roughly 5 GB. Your clips are always kept.",
+                      "  Each game takes about 6 to 13 GB. Your clips are always kept.",
                       now.keep_matches, 1000, ask)
     save(path, {"clip_kills": kills, "clip_clutches": clutches, "keep_matches": keep})
     print("\nSaved. This is used from the next time you close Valorant.")
